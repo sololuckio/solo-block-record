@@ -4,7 +4,7 @@
   "title": "The Solo Block Record",
   "description": "Every solo-mined Bitcoin block found by a small or home miner that could be verified on-chain, across all public solo pools. Each row links the block on mempool.space and the source that reported it. Where a winner never published a hashrate, the hashrate and the odds derived from it are empty rather than guessed. Published by SoloLuck.io at https://sololuck.io/legends and mirrored here daily from https://sololuck.io/api/legends/v1/.",
   "homepage": "https://sololuck.io/legends",
-  "version": "2026-11-27",
+  "version": "2026-12-17",
   "keywords": [
     "bitcoin",
     "solo mining",
@@ -42,8 +42,8 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "bytes": 25336,
-      "hash": "sha256:11ba0befc4c23590405288d42293fd36537add3a26299d5b0d6bde24435e8149",
+      "bytes": 25838,
+      "hash": "sha256:6d5e38bdb94ff3daa10587fd908dbe6c5c7c4297b5067a7fb8336e5e13c19232",
       "schema": {
         "fields": [
           {
@@ -148,8 +148,8 @@
       "format": "json",
       "mediatype": "application/json",
       "encoding": "utf-8",
-      "bytes": 44435,
-      "hash": "sha256:9ba0fc332654fabc10b157182144d0501e6039c77c0f50615c4af45e2fc96030"
+      "bytes": 45631,
+      "hash": "sha256:dc747145022dc7f4eb0363447b67cbb019c584a39c51ac3994bfc4d346253592"
     }
   ]
 }
