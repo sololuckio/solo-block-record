@@ -27,6 +27,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 BASE = "https://sololuck.io/api/legends/v1/"
@@ -44,12 +46,30 @@ FIELDS = [
 ]
 
 
+TRIES = 4
+NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError)
+
+
 def get(name):
+    """Fetch one file. Some runners cannot open a connection to sololuck.io at
+    all (the connect times out), so retry with a pause; an HTTP answer is never
+    retried."""
     req = urllib.request.Request(BASE + name, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        if r.status != 200:
-            sys.exit("%s answered HTTP %s; nothing mirrored" % (BASE + name, r.status))
-        return r.read()
+    for attempt in range(1, TRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if r.status != 200:
+                    sys.exit("%s answered HTTP %s; nothing mirrored" % (BASE + name, r.status))
+                return r.read()
+        except urllib.error.HTTPError:
+            raise
+        except NETWORK_ERRORS as e:
+            if attempt == TRIES:
+                raise
+            wait = 30 * attempt
+            print("%s: no answer (%s), try %d of %d; waiting %ds"
+                  % (BASE + name, e, attempt, TRIES, wait))
+            time.sleep(wait)
 
 
 def sha256(b):
@@ -61,8 +81,17 @@ def fail(msg):
 
 
 def main():
-    js = get("blocks.json")
-    cs = get("blocks.csv")
+    try:
+        js = get("blocks.json")
+        cs = get("blocks.csv")
+    except urllib.error.HTTPError:
+        raise
+    except NETWORK_ERRORS as e:
+        # Nothing was written yet, and tomorrow's run catches up, so skip the
+        # day with a warning instead of failing the run.
+        print("::warning::sololuck.io could not be reached after %d tries (%s); "
+              "skipping today's mirror." % (TRIES, e))
+        sys.exit(0)
 
     try:
         doc = json.loads(js)
